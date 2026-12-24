@@ -1,10 +1,9 @@
 """Tests for keeper-beacon."""
 import time
-import pytest
 from keeper_beacon import (
     AgentRegistry, AgentRecord, AgentStatus,
     BeaconDiscovery, BeaconSignal,
-    CapabilityMatcher, MatchResult, ProximityScorer,
+    CapabilityMatcher, ProximityScorer,
 )
 
 
@@ -130,3 +129,26 @@ class TestProximityScorer:
         scorer = ProximityScorer()
         cluster = scorer.find_cluster(agents, "cuda")
         assert len(cluster) == 1
+
+
+class TestHeartbeatRevives:
+    def test_heartbeat_brings_back_a_stale_agent(self):
+        reg = AgentRegistry(stale_threshold=60)
+        reg.register(AgentRecord(agent_id="a1", name="A1", last_seen=time.time() - 120))
+        assert reg.active_agents == []
+        assert reg.heartbeat("a1")
+        assert [a.agent_id for a in reg.active_agents] == ["a1"]
+
+    def test_heartbeat_leaves_a_chosen_status_alone(self):
+        reg = AgentRegistry()
+        reg.register(AgentRecord(agent_id="a1", name="A1", status=AgentStatus.OFFLINE))
+        reg.heartbeat("a1")
+        assert reg.get("a1").status == AgentStatus.OFFLINE
+
+
+def test_version_matches_the_package_metadata():
+    from importlib.metadata import version
+
+    import keeper_beacon
+
+    assert keeper_beacon.__version__ == version("keeper-beacon")
