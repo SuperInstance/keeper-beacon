@@ -57,13 +57,11 @@ keeper-beacon/
 ├── src/
 │   └── keeper_beacon/        # Package source
 │       ├── __init__.py       # Exports public API
-│       ├── discovery.py      # Agent registration & heartbeats
-│       ├── registry.py       # Central directory of active agents
-│       ├── proximity.py      # Proximity scoring and matching
-│       ├── matcher.py        # Capability-based task routing
-│       └── models.py         # Data models (Agent, RegistryEntry, etc.)
+│       ├── discovery.py      # Beacon signals and their expiry
+│       ├── registry.py       # Agent records, heartbeats, central directory
+│       ├── proximity.py      # Proximity scoring
+│       └── matcher.py        # Capability-based task routing
 ├── tests/                    # Pytest test suite
-├── dist/                     # Built distributions
 └── pyproject.toml            # Build config and metadata
 ```
 
@@ -73,11 +71,11 @@ keeper-beacon/
 # Run all tests
 pytest
 
-# With coverage
+# With coverage (needs pytest-cov)
 pytest --cov=keeper_beacon
 
 # Run specific test file
-pytest tests/test_discovery.py
+pytest tests/test_beacon.py
 
 # Run with verbose output
 pytest -v
@@ -93,12 +91,12 @@ pytest -v
 
 The Keeper Beacon implements the lighthouse metaphor:
 
-- **Discovery** — Agents register with the beacon on startup via heartbeat
+- **Discovery** — Agents announce themselves with beacon signals
 - **Registry** — Central directory of active fleet members with capabilities
 - **Proximity** — Track which agents are near each other (same task, same room)
 - **Matcher** — Route agents to tasks based on capabilities and proximity
 
-The repo powers the Keeper service on port 8900. When making changes, consider:
+The package is written to sit under the Keeper service on port 8900. When making changes, consider:
 - Does this maintain or improve the lighthouse metaphor?
 - Can this component run standalone or does it need the full fleet?
 - Are registry entries eventually consistent if the beacon restarts?
@@ -113,5 +111,4 @@ Open an [Issue](https://github.com/SuperInstance/keeper-beacon/issues) with:
 ## Questions?
 
 - Read the [README](README.md) for the lighthouse metaphor explanation
-- Open a [Discussion](https://github.com/SuperInstance/keeper-beacon/discussions)
 - Check existing [Issues](https://github.com/SuperInstance/keeper-beacon/issues)

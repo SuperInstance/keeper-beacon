@@ -1,5 +1,4 @@
 """Proximity scorer — score agents by network latency, capability overlap, and trust."""
-import time
 from .registry import AgentRecord
 
 

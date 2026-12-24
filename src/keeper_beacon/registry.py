@@ -22,6 +22,7 @@ class AgentRecord:
     metadata: dict = field(default_factory=dict)
     trust_score: float = 0.5
     load: float = 0.0  # 0.0-1.0 current workload
+    went_stale: bool = field(default=False, repr=False)  # offline by silence
 
     def __post_init__(self):
         if not self.last_seen:
@@ -64,10 +65,13 @@ class AgentRegistry:
         return self._agents.get(agent_id)
 
     def heartbeat(self, agent_id: str) -> bool:
-        """Update last_seen for an agent."""
+        """Update last_seen for an agent, and bring it back if it went stale."""
         rec = self._agents.get(agent_id)
         if rec:
             rec.last_seen = time.time()
+            if rec.went_stale and rec.status == AgentStatus.OFFLINE:
+                rec.status = AgentStatus.ACTIVE
+            rec.went_stale = False
             return True
         return False
 
@@ -90,6 +94,7 @@ class AgentRegistry:
         for agent in self._agents.values():
             if agent.status == AgentStatus.ACTIVE and (now - agent.last_seen) > self._stale_threshold:
                 agent.status = AgentStatus.OFFLINE
+                agent.went_stale = True
 
     def stats(self) -> dict:
         self._mark_stale()
